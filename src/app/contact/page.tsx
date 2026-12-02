@@ -16,8 +16,9 @@ export default function ContactPage() {
         eyebrow="Contact"
         title="Let’s Talk Seating."
         description="Connect with our team about automotive-standard, industrial-grade seat cover materials, cushioning and backing for your next programme."
-        image="/images/facility-pune-v2.webp"
-        imageAlt="Large manufacturing hall with symmetrical production bays"
+        image="/images/contact-banner.webp"
+        imageAlt="Overhead view of the STLamitech shop floor with operators loading rolls onto flame lamination machines"
+        imagePosition="center 70%"
       />
       <ContactSection />
     </>
