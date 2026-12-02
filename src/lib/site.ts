@@ -117,8 +117,8 @@ export const productCategories: ProductCategory[] = [
     index: "01",
     title: "Lamination",
     summary: "Automotive-standard bonding of face fabrics, foams and scrims into seat-cover composites that feel soft and finish cleanly.",
-    image: "/images/laminations-v2.webp",
-    imageAlt: "Rows of material rolls on an industrial production line",
+    image: productImage("hot-melt-lamination-v2"),
+    imageAlt: "Woven face fabric, foam and scrim being pressed together between polished steel rollers",
     products: [
       {
         id: "flame-lamination",
@@ -126,8 +126,8 @@ export const productCategories: ProductCategory[] = [
         description:
           "Foam is flame-bonded directly to the seat face fabric, giving the cover a soft, padded feel without a separate adhesive layer — the classic automotive-standard construction behind comfortable seat covers.",
         applications: ["Seat cover fabrics", "Headrest and armrest covers", "Door and trim panels"],
-        image: productImage("flame-lamination"),
-        imageAlt: "Close-up of a row of blue gas flames above a steel burner bar",
+        image: productImage("flame-lamination-v2"),
+        imageAlt: "Line of flame along the burner bar of a flame lamination machine, with grey fabric running over the rollers below",
       },
       {
         id: "hot-melt-lamination",
@@ -135,8 +135,8 @@ export const productCategories: ProductCategory[] = [
         description:
           "Molten thermoplastic adhesive joins fabric, foam and scrim under heat and pressure. The solvent-free process keeps the cover supple and breathable, with a clean, even finish.",
         applications: ["Seat cover composites", "Interior trims", "Multi-layer fabrics"],
-        image: productImage("hot-melt-lamination"),
-        imageAlt: "Wood-grain film being fed over steel rollers on an adhesive-applying laminating machine",
+        image: productImage("hot-melt-lamination-v2"),
+        imageAlt: "Woven face fabric, foam and scrim being pressed together between polished steel rollers",
       },
       {
         id: "pur-lamination",
@@ -144,8 +144,8 @@ export const productCategories: ProductCategory[] = [
         description:
           "Reactive PUR adhesive cures into a strong yet flexible, industrial-grade bond that resists cabin heat and humidity, keeping seat covers smooth and well bonded in everyday use.",
         applications: ["Premium seat covers", "Performance fabrics", "High-durability bonding"],
-        image: productImage("pur-lamination"),
-        imageAlt: "White nonwoven textile web running over polished rollers in a brightly lit machine",
+        image: productImage("pur-lamination-v2"),
+        imageAlt: "Engraved roller applying dots of adhesive to dark fabric as it is bonded to white foam",
       },
     ],
   },
@@ -227,8 +227,8 @@ export const productCategories: ProductCategory[] = [
     index: "03",
     title: "Scrim",
     summary: "Industrial-grade backing textiles that give seat-cover laminates strength, stability and a smooth fit.",
-    image: "/images/scrim-v2.webp",
-    imageAlt: "Rolls of woven fiberglass reinforcement fabric",
+    image: productImage("circular-knitted-scrim"),
+    imageAlt: "Circular knitting machines fed by racks of white yarn cones",
     products: [
       {
         id: "mono-scrim",
@@ -288,8 +288,9 @@ export const capabilities = [
     title: "Lab Facility",
     description:
       "Laboratory infrastructure for testing and evaluating seating materials to automotive standard before they reach the production line.",
-    image: "/images/lab-v3.webp",
-    imageAlt: "Engineer inspecting a precision component under an industrial microscope",
+    image: "/images/capability-lab.webp",
+    imageAlt: "Technician setting a sample in the grips of a tensile testing machine in the STLamitech lab",
+    imagePosition: "62% center",
   },
   {
     id: "storage",
@@ -297,8 +298,9 @@ export const capabilities = [
     title: "Storage Facility",
     description:
       "Organised, industrial-grade storage that keeps foams and fabrics clean, protected and ready for production.",
-    image: "/images/storage-v2.webp",
-    imageAlt: "Modern warehouse aisle with tall storage racking",
+    image: "/images/capability-storage.webp",
+    imageAlt: "Wrapped rolls of laminated material stored beneath a mezzanine in the finished goods area",
+    imagePosition: "45% center",
   },
   {
     id: "transport",
@@ -306,8 +308,9 @@ export const capabilities = [
     title: "Own Transport",
     description:
       "Our own transport for dependable delivery to seating and vehicle production lines.",
-    image: "/images/transport-v3.webp",
-    imageAlt: "White long-haul freight truck on a highway",
+    image: "/images/capability-transport.webp",
+    imageAlt: "STL-branded container truck leaving the facility gate",
+    imagePosition: "58% center",
   },
   {
     id: "packing",
@@ -315,8 +318,9 @@ export const capabilities = [
     title: "Automotive Packing Standard",
     description:
       "Automotive packing standards that protect seating materials in transit, so they arrive in condition for production.",
-    image: "/images/packing-v2.webp",
-    imageAlt: "Pallet of cartons being stretch-wrapped for shipment",
+    image: "/images/capability-packing.webp",
+    imageAlt: "Rolls of seating material wrapped in protective film and stacked on pallets",
+    imagePosition: "30% center",
   },
 ] as const
 

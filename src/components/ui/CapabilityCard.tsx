@@ -16,11 +16,13 @@ type CapabilityCardProps = {
   description: string
   image: string
   imageAlt: string
+  /** CSS object-position, to keep the subject in frame when the tall card crops a wide photo. */
+  imagePosition?: string
   index: number
 }
 
 /** Capability tile with full-colour photography behind the content. */
-export function CapabilityCard({ icon, title, description, image, imageAlt, index }: CapabilityCardProps) {
+export function CapabilityCard({ icon, title, description, image, imageAlt, imagePosition, index }: CapabilityCardProps) {
   const Icon = icons[icon]
   return (
     <Reveal
@@ -34,6 +36,7 @@ export function CapabilityCard({ icon, title, description, image, imageAlt, inde
         fill
         sizes="(min-width: 1280px) 25vw, (min-width: 768px) 50vw, 100vw"
         className="-z-20 scale-110 object-cover transition-transform duration-[1.2s] ease-(--ease-premium) group-hover:scale-100"
+        style={imagePosition ? { objectPosition: imagePosition } : undefined}
       />
       {/* Bottom-only scrim keeps the white title and copy legible over bright photos. */}
       <div className="absolute inset-x-0 bottom-0 -z-10 h-3/4 bg-[linear-gradient(0deg,rgba(28,28,28,0.92)_0%,rgba(28,28,28,0.75)_45%,rgba(28,28,28,0.35)_75%,transparent_100%)]" />

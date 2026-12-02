@@ -18,8 +18,9 @@ export default function AboutPage() {
         eyebrow="Who We Are"
         title="Comfort Starts Here."
         description="A seating lamination company producing the automotive-standard, industrial-grade fabrics, foams and scrims behind factory-fitted car seats."
-        image="/images/laminations-v2.webp"
-        imageAlt="Rows of material rolls on an industrial production line"
+        image="/images/about-banner.webp"
+        imageAlt="STLamitech team operating lamination lines, feeding large rolls of seating material through the machines"
+        imagePosition="center 60%"
       />
       <AboutSection
         image={{

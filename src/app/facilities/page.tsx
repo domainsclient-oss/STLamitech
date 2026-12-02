@@ -19,8 +19,9 @@ export default function FacilitiesPage() {
         eyebrow="Facilities"
         title="Where Comfort Is Made."
         description="Automotive-standard, industrial-grade seating material manufacturing in Chennai and Pune, supported by in-house laboratory, storage and logistics infrastructure."
-        image="/images/hero-production-line-v3.webp"
-        imageAlt="Bright, modern manufacturing hall with CNC machining cells and automated workstations"
+        image="/images/facilities-banner.webp"
+        imageAlt="STLamitech production hall with lamination lines running rolls of seating material across a blue shop floor"
+        imagePosition="center 55%"
       />
       <FacilitiesSection />
       <CapabilitiesSection />
