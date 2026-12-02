@@ -338,6 +338,7 @@ export const customers = [
   { name: "Kolon Industries", file: "kolon-industries.svg", ratio: 12.36 },
   { name: "LX Hausys", file: "lx-hausys.svg", ratio: 5.94 },
   { name: "Si Interpack", file: "si-interpack.svg", ratio: 4.83 },
+  { name: "Baiksan", file: "baiksan.svg", ratio: 4.69 },
 ] as const
 
 /** Placeholder contact details — replace before launch. */

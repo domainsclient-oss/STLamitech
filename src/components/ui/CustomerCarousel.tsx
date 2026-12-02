@@ -74,7 +74,7 @@ function MarqueeRow({
   )
 }
 
-/** Two logo rows moving in opposite directions, with the customers split between them (7 + 7 for 14). */
+/** Two logo rows moving in opposite directions, with the customers split between them (8 + 7 for 15). */
 export function CustomerCarousel() {
   const half = Math.ceil(customers.length / 2)
   return (
