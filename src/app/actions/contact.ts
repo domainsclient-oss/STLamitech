@@ -22,6 +22,22 @@ function requiredEnv(name: string) {
   return value
 }
 
+// Rebuilds the PEM from whatever shape the hosting dashboard stored it in: real
+// newlines, literal "\n" (single or double escaped), newlines collapsed to spaces,
+// or the JSON key file's `"private_key": "...",` line pasted whole.
+function privateKey() {
+  const raw = requiredEnv("GOOGLE_PRIVATE_KEY").replace(/\\+[nr]/g, "\n")
+  const match = raw.match(/-----BEGIN ([A-Z ]*PRIVATE KEY)-----([\s\S]+?)-----END \1-----/)
+  if (!match) throw new Error("GOOGLE_PRIVATE_KEY is not a PEM private key (BEGIN/END markers not found)")
+  const body = match[2].replace(/[^A-Za-z0-9+/=]/g, "")
+  return `-----BEGIN ${match[1]}-----\n${body.match(/.{1,64}/g)?.join("\n")}\n-----END ${match[1]}-----\n`
+}
+
+function describeError(reason: unknown) {
+  const error = reason as { message?: string; code?: unknown; status?: unknown }
+  return `${error?.message ?? String(reason)} (code: ${String(error?.code ?? error?.status ?? "n/a")})`
+}
+
 function emailRecipients() {
   const recipients = requiredEnv("ADMIN_EMAIL")
     .split(/[;,]/)
@@ -44,7 +60,7 @@ function clean(value: FormDataEntryValue | null, max: number, multiline = false)
 async function appendInquiryToSheet(values: Record<ContactField, string>, submittedAt: string) {
   const auth = new google.auth.JWT({
     email: requiredEnv("GOOGLE_SERVICE_ACCOUNT_EMAIL"),
-    key: requiredEnv("GOOGLE_PRIVATE_KEY").replace(/\\n/g, "\n"),
+    key: privateKey(),
     scopes: ["https://www.googleapis.com/auth/spreadsheets"],
   })
   const sheets = google.sheets({ version: "v4", auth })
@@ -91,7 +107,10 @@ async function emailInquiry(values: Record<ContactField, string>, submittedAt: s
     signal: AbortSignal.timeout(10_000),
   })
 
-  if (!response.ok) throw new Error(`Resend API responded with ${response.status}`)
+  if (!response.ok) {
+    const detail = await response.text().catch(() => "")
+    throw new Error(`Resend API responded with ${response.status}: ${detail.slice(0, 300)}`)
+  }
 }
 
 export async function submitInquiry(_prev: ContactFormState, formData: FormData): Promise<ContactFormState> {
@@ -134,8 +153,12 @@ export async function submitInquiry(_prev: ContactFormState, formData: FormData)
     appendInquiryToSheet(values, submittedAt),
     emailInquiry(values, submittedAt),
   ])
-  if (sheetResult.status === "rejected") console.error("[contact] spreadsheet delivery failed", sheetResult.reason)
-  if (emailResult.status === "rejected") console.error("[contact] email delivery failed", emailResult.reason)
+  if (sheetResult.status === "rejected") {
+    console.error(`[contact] spreadsheet delivery failed: ${describeError(sheetResult.reason)}`)
+  }
+  if (emailResult.status === "rejected") {
+    console.error(`[contact] email delivery failed: ${describeError(emailResult.reason)}`)
+  }
   if (sheetResult.status === "rejected" || emailResult.status === "rejected") {
     return {
       status: "error",
