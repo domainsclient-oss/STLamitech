@@ -11,8 +11,14 @@ const CONTROL_RE = /[\u0000-\u0008\u000B\u000C\u000E-\u001F\u007F]/g
 const MIN_FILL_MS = 2500
 
 function requiredEnv(name: string) {
-  const value = process.env[name]?.trim()
+  let value = process.env[name]?.trim()
   if (!value) throw new Error(`Missing required environment variable: ${name}`)
+  if (
+    value.length >= 2 &&
+    ((value.startsWith('"') && value.endsWith('"')) || (value.startsWith("'") && value.endsWith("'")))
+  ) {
+    value = value.slice(1, -1)
+  }
   return value
 }
 
