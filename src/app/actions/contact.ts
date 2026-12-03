@@ -61,7 +61,7 @@ async function appendInquiryToSheet(values: Record<ContactField, string>, submit
   })
 }
 
-async function emailInquiry(values: Record<ContactField, string>) {
+async function emailInquiry(values: Record<ContactField, string>, submittedAt: string) {
   const response = await fetch("https://api.resend.com/emails", {
     method: "POST",
     headers: {
@@ -72,10 +72,12 @@ async function emailInquiry(values: Record<ContactField, string>) {
       from: requiredEnv("FROM_EMAIL"),
       to: emailRecipients(),
       reply_to: values.email,
-      subject: `ST Lamitech website inquiry from ${values.name}`,
+      // ADMIN_EMAIL is shared with other sites — the prefix identifies this one.
+      subject: `[ST Lamitech] Website inquiry from ${values.name} (${values.company})`,
       text: [
         "A new inquiry was submitted through the ST Lamitech website.",
         "",
+        `Timestamp: ${submittedAt}`,
         `Name: ${values.name}`,
         `Company Name: ${values.company}`,
         `Email: ${values.email}`,
@@ -122,10 +124,15 @@ export async function submitInquiry(_prev: ContactFormState, formData: FormData)
     return { status: "error", message: "Please review the highlighted fields.", errors, values }
   }
 
-  const submittedAt = new Date().toISOString()
+  // Readable India time, identical on localhost and Vercel (whose servers run in UTC).
+  const submittedAt = `${new Date().toLocaleString("en-IN", {
+    timeZone: "Asia/Kolkata",
+    dateStyle: "medium",
+    timeStyle: "medium",
+  })} IST`
   const [sheetResult, emailResult] = await Promise.allSettled([
     appendInquiryToSheet(values, submittedAt),
-    emailInquiry(values),
+    emailInquiry(values, submittedAt),
   ])
   if (sheetResult.status === "rejected") console.error("[contact] spreadsheet delivery failed", sheetResult.reason)
   if (emailResult.status === "rejected") console.error("[contact] email delivery failed", emailResult.reason)
