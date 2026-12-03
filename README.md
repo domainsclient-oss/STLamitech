@@ -1,5 +1,13 @@
 This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
 
+## Contact form delivery
+
+The contact form sends submissions to `ADMIN_EMAIL` through Resend and appends a row to the Google Sheets tab named by `GOOGLE_SHEET_TAB_NAME`. `ADMIN_EMAIL` may contain multiple addresses separated by commas or semicolons. Configure the server-only variables shown in `.env.example`. `GOOGLE_PRIVATE_KEY` may use `\n` sequences for line breaks.
+
+Enable the Google Sheets API for the service account's project and share the spreadsheet with `GOOGLE_SERVICE_ACCOUNT_EMAIL` with Editor access. Set `GOOGLE_SHEET_ID` to the spreadsheet ID and `GOOGLE_SHEET_TAB_NAME` to the target tab (for example, `ST Lamitech`). The tab columns are appended in this order: Timestamp, Name, Company Name, Email, Phone Number, Product, Message.
+
+The notification subject begins with `ST Lamitech` so it can be identified in a shared inbox.
+
 ## Getting Started
 
 First, run the development server:

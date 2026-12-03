@@ -1,5 +1,6 @@
 "use server"
 
+import { google } from "googleapis"
 import { contactFields, contactLimits, type ContactField, type ContactFormState } from "@/lib/contact"
 import { inquiryOptions } from "@/lib/site"
 
@@ -9,11 +10,80 @@ const PHONE_RE = /^[+()\-.\s\d]{7,30}$/
 const CONTROL_RE = /[\u0000-\u0008\u000B\u000C\u000E-\u001F\u007F]/g
 const MIN_FILL_MS = 2500
 
+function requiredEnv(name: string) {
+  const value = process.env[name]?.trim()
+  if (!value) throw new Error(`Missing required environment variable: ${name}`)
+  return value
+}
+
+function emailRecipients() {
+  const recipients = requiredEnv("ADMIN_EMAIL")
+    .split(/[;,]/)
+    .map((email) => email.trim())
+    .filter(Boolean)
+
+  if (recipients.some((email) => !EMAIL_RE.test(email))) {
+    throw new Error("ADMIN_EMAIL must contain valid email addresses separated by commas or semicolons")
+  }
+  return recipients
+}
+
 function clean(value: FormDataEntryValue | null, max: number, multiline = false) {
   if (typeof value !== "string") return ""
   let v = value.replace(CONTROL_RE, "").trim()
   if (!multiline) v = v.replace(/\s+/g, " ")
   return v.slice(0, max)
+}
+
+async function appendInquiryToSheet(values: Record<ContactField, string>, submittedAt: string) {
+  const auth = new google.auth.JWT({
+    email: requiredEnv("GOOGLE_SERVICE_ACCOUNT_EMAIL"),
+    key: requiredEnv("GOOGLE_PRIVATE_KEY").replace(/\\n/g, "\n"),
+    scopes: ["https://www.googleapis.com/auth/spreadsheets"],
+  })
+  const sheets = google.sheets({ version: "v4", auth })
+  const tabName = requiredEnv("GOOGLE_SHEET_TAB_NAME").replace(/'/g, "''")
+
+  await sheets.spreadsheets.values.append({
+    spreadsheetId: requiredEnv("GOOGLE_SHEET_ID"),
+    range: `'${tabName}'!A:G`,
+    valueInputOption: "RAW",
+    insertDataOption: "INSERT_ROWS",
+    requestBody: {
+      values: [[submittedAt, values.name, values.company, values.email, values.phone, values.interest, values.message]],
+    },
+  })
+}
+
+async function emailInquiry(values: Record<ContactField, string>) {
+  const response = await fetch("https://api.resend.com/emails", {
+    method: "POST",
+    headers: {
+      Authorization: `Bearer ${requiredEnv("RESEND_API_KEY")}`,
+      "Content-Type": "application/json",
+    },
+    body: JSON.stringify({
+      from: requiredEnv("FROM_EMAIL"),
+      to: emailRecipients(),
+      reply_to: values.email,
+      subject: `ST Lamitech website inquiry from ${values.name}`,
+      text: [
+        "A new inquiry was submitted through the ST Lamitech website.",
+        "",
+        `Name: ${values.name}`,
+        `Company Name: ${values.company}`,
+        `Email: ${values.email}`,
+        `Phone Number: ${values.phone || "Not provided"}`,
+        `Product: ${values.interest}`,
+        "",
+        "Message:",
+        values.message,
+      ].join("\n"),
+    }),
+    signal: AbortSignal.timeout(10_000),
+  })
+
+  if (!response.ok) throw new Error(`Resend API responded with ${response.status}`)
 }
 
 export async function submitInquiry(_prev: ContactFormState, formData: FormData): Promise<ContactFormState> {
@@ -46,33 +116,14 @@ export async function submitInquiry(_prev: ContactFormState, formData: FormData)
     return { status: "error", message: "Please review the highlighted fields.", errors, values }
   }
 
-  // Delivery is only attempted when a server-side endpoint is configured.
-  // Set CONTACT_WEBHOOK_URL (and optionally CONTACT_WEBHOOK_TOKEN) in the server environment
-  // to forward inquiries to an email service, CRM or automation webhook.
-  const endpoint = process.env.CONTACT_WEBHOOK_URL
-  if (!endpoint) {
-    return {
-      status: "unavailable",
-      message:
-        "Online inquiries are not connected yet, so this message was not sent. Please contact our team directly using the details on this page.",
-      errors: {},
-      values,
-    }
-  }
-
-  try {
-    const res = await fetch(endpoint, {
-      method: "POST",
-      headers: {
-        "Content-Type": "application/json",
-        ...(process.env.CONTACT_WEBHOOK_TOKEN && { Authorization: `Bearer ${process.env.CONTACT_WEBHOOK_TOKEN}` }),
-      },
-      body: JSON.stringify({ ...values, submittedAt: new Date().toISOString(), source: "stlamitech-website" }),
-      signal: AbortSignal.timeout(10_000),
-    })
-    if (!res.ok) throw new Error(`Webhook responded with ${res.status}`)
-  } catch (error) {
-    console.error("[contact] delivery failed", error)
+  const submittedAt = new Date().toISOString()
+  const [sheetResult, emailResult] = await Promise.allSettled([
+    appendInquiryToSheet(values, submittedAt),
+    emailInquiry(values),
+  ])
+  if (sheetResult.status === "rejected") console.error("[contact] spreadsheet delivery failed", sheetResult.reason)
+  if (emailResult.status === "rejected") console.error("[contact] email delivery failed", emailResult.reason)
+  if (sheetResult.status === "rejected" || emailResult.status === "rejected") {
     return {
       status: "error",
       message: "Something went wrong while sending your inquiry. Please try again shortly.",
