@@ -4,6 +4,7 @@ import { CertificationsSection } from "@/components/sections/CertificationsSecti
 import { CustomersSection } from "@/components/sections/CustomersSection"
 import { ProductsSection } from "@/components/sections/ProductsSection"
 import { FacilitiesSection } from "@/components/sections/FacilitiesSection"
+import { MachinerySection } from "@/components/sections/MachinerySection"
 import { CapabilitiesSection } from "@/components/sections/CapabilitiesSection"
 import { ContactSection } from "@/components/sections/ContactSection"
 import { site } from "@/lib/site"
@@ -30,6 +31,7 @@ export default function Home() {
       <CustomersSection />
       <ProductsSection />
       <FacilitiesSection />
+      <MachinerySection />
       <CapabilitiesSection />
       <ContactSection />
     </>
