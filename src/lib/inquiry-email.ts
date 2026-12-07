@@ -114,7 +114,7 @@ export function inquiryEmailHtml(values: Record<ContactField, string>, submitted
             <table role="presentation" cellpadding="0" cellspacing="0">
               <tr>
                 <td style="background:${colors.charcoal};">
-                  <a href="mailto:${v.email}?subject=${replySubject}" style="display:inline-block;padding:13px 26px;font:bold 14px/18px ${font};color:#ffffff;text-decoration:none;">Reply to ${v.name}</a>
+                  <a href="mailto:${v.email}?subject=${replySubject}" style="display:inline-block;padding:13px 26px;font:bold 14px/18px ${font};color:#ffffff;text-decoration:none;">Reply to</a>
                 </td>
               </tr>
             </table>
