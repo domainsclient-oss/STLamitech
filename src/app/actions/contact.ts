@@ -3,6 +3,8 @@
 import { google } from "googleapis"
 import { contactFields, contactLimits, type ContactField, type ContactFormState } from "@/lib/contact"
 import { inquiryOptions } from "@/lib/site"
+import { emailLogoPngBase64 } from "@/lib/email-logo"
+import { EMAIL_LOGO_CID, inquiryEmailHtml, inquiryEmailText } from "@/lib/inquiry-email"
 
 const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/
 const PHONE_RE = /^[+()\-.\s\d]{7,30}$/
@@ -90,19 +92,16 @@ async function emailInquiry(values: Record<ContactField, string>, submittedAt: s
       reply_to: values.email,
       // ADMIN_EMAIL is shared with other sites — the prefix identifies this one.
       subject: `[ST Lamitech] Website inquiry from ${values.name} (${values.company})`,
-      text: [
-        "A new inquiry was submitted through the ST Lamitech website.",
-        "",
-        `Timestamp: ${submittedAt}`,
-        `Name: ${values.name}`,
-        `Company Name: ${values.company}`,
-        `Email: ${values.email}`,
-        `Phone Number: ${values.phone || "Not provided"}`,
-        `Product: ${values.interest}`,
-        "",
-        "Message:",
-        values.message,
-      ].join("\n"),
+      html: inquiryEmailHtml(values, submittedAt),
+      text: inquiryEmailText(values, submittedAt),
+      attachments: [
+        {
+          filename: "stlamitech-logo.png",
+          content: emailLogoPngBase64,
+          content_type: "image/png",
+          content_id: EMAIL_LOGO_CID,
+        },
+      ],
     }),
     signal: AbortSignal.timeout(10_000),
   })
