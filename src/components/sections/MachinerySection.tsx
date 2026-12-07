@@ -1,53 +1,47 @@
 import Image from "next/image"
-import { AmbientVideo } from "@/components/ui/AmbientVideo"
 import { Reveal } from "@/components/ui/Reveal"
 
 const photos = [
   {
-    src: "/images/machinery/karl-mayer-warp-beams.webp",
-    alt: "Karl Mayer warp-knitting machine with polished warp beams above three widths of patterned mesh fabric",
-    position: "center 70%",
+    src: "/infra-plant-floor.webp",
+    alt: "Lamination plant floor with fabric rolls on unwind stands and a line of lamination machines with extraction ducts",
+    sizes: "(min-width: 1440px) 760px, (min-width: 768px) 58vw, 100vw",
+    position: "center",
   },
   {
-    src: "/images/machinery/karl-mayer-needle-bed.webp",
-    alt: "Plain knitted fabric leaving the needle bed of a Karl Mayer machine and winding onto rolls",
-    position: "center",
+    src: "/infra-production-floor.webp",
+    alt: "Operator in safety glasses and mask adjusting a roller as laminated fabric runs off a large roll",
+    sizes: "(min-width: 1440px) 560px, (min-width: 768px) 42vw, 100vw",
+    position: "65% center",
   },
 ]
 
 export function MachinerySection() {
   return (
-    <section id="machinery" aria-label="Karl Mayer warp-knitting machines" className="bg-white py-24 md:py-32 xl:py-40">
-      <div className="container-page grid gap-4 lg:grid-cols-3">
-        <Reveal className="lg:col-span-2">
-          <AmbientVideo
-            src="/videos/karl-mayer.mp4"
-            poster="/images/machinery/karl-mayer-poster.webp"
-            label="A Karl Mayer warp-knitting machine knitting mesh fabric on the production floor"
-            className="aspect-video"
-          />
-        </Reveal>
-
-        {/* From lg up the two photos split the video's height between them. */}
-        <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-1 lg:grid-rows-2">
-          {photos.map((photo, i) => (
-            <Reveal
-              key={photo.src}
-              variant="image"
-              delay={120 + i * 140}
-              className="relative aspect-[4/3] overflow-hidden bg-mist lg:aspect-auto lg:min-h-0"
-            >
-              <Image
-                src={photo.src}
-                alt={photo.alt}
-                fill
-                sizes="(min-width: 1440px) 460px, (min-width: 1024px) 33vw, (min-width: 640px) 50vw, 100vw"
-                className="object-cover"
-                style={{ objectPosition: photo.position }}
-              />
-            </Reveal>
-          ))}
-        </div>
+    <section id="machinery" aria-label="Inside our production facility" className="bg-white py-24 md:py-32 xl:py-40">
+      {/* From md up the wider photo sets the row height and the narrower one crops to match. */}
+      <div className="container-page grid gap-4 md:grid-cols-[1.4fr_1fr]">
+        {photos.map((photo, i) => (
+          <Reveal
+            key={photo.src}
+            variant="image"
+            delay={i * 140}
+            className={
+              i === 0
+                ? "relative aspect-[3/2] overflow-hidden bg-mist"
+                : "relative aspect-[3/2] overflow-hidden bg-mist md:aspect-auto"
+            }
+          >
+            <Image
+              src={photo.src}
+              alt={photo.alt}
+              fill
+              sizes={photo.sizes}
+              className="object-cover"
+              style={{ objectPosition: photo.position }}
+            />
+          </Reveal>
+        ))}
       </div>
     </section>
   )
